@@ -174,6 +174,7 @@ if (env.shieldEnabled) {
         blacklistedCountriesParameterName: shieldParameterStack.blacklistedCountriesParameterName,
         blockASNs: true,
         rateLimitedPathsParameterName: shieldParameterStack.rateLimitedPathsParameterName,
-        mediumPriorityCountryCodeListParameterName: shieldParameterStack.mediumPriorityCountryCodeListParameterName
+        mediumPriorityCountryCodeListParameterName: shieldParameterStack.mediumPriorityCountryCodeListParameterName,
+        blockedUserAgentsParameterName: shieldParameterStack.blockedUserAgentsParameterName
     })
 }
