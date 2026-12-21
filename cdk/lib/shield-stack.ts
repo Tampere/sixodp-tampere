@@ -257,6 +257,8 @@ export class ShieldStack extends Stack {
         let rateLimitedPathsRules: any[] = []
         const validatedPaths = rateLimitedPathsSchema.parse(rateLimitedPathsJson)
 
+        let priority = rules.length
+
         validatedPaths.forEach((rule, index: number) => {
             let rateLimitedPathRule: aws_wafv2.CfnWebACL.RuleProperty = {
                 statement: {
@@ -315,7 +317,7 @@ export class ShieldStack extends Stack {
                     block: {}
                 },
                 name: `rate-limited-paths-${rule.name}`,
-                priority: rules.length + index,
+                priority: priority,
                 visibilityConfig: {
                     cloudWatchMetricsEnabled: true,
                     metricName: `rate-limited-paths-${rule.name}`,
@@ -324,6 +326,54 @@ export class ShieldStack extends Stack {
             }
 
             rateLimitedPathsRules.push(rateLimitedPathRule)
+            priority++;
+
+            let rateLimitedPathQueryRule: aws_wafv2.CfnWebACL.RuleProperty = {
+                statement: {
+                    andStatement: {
+                        statements: [
+                            {
+                                regexMatchStatement: {
+                                    fieldToMatch: {
+                                        uriPath: {}
+                                    },
+                                    regexString: rule.regexPath,
+                                    textTransformations: [{
+                                        type: "NONE",
+                                        priority: 0
+                                    }]
+                                }
+                            },
+                            {
+                                sizeConstraintStatement: {
+                                    fieldToMatch: {
+                                        queryString: {}
+                                    },
+                                    comparisonOperator: "GE",
+                                    size: 1,
+                                    textTransformations: [{
+                                        type: "NONE",
+                                        priority: 0
+                                    }]
+                                }
+                            },
+                        ]
+                    }
+                },
+                action: {
+                    captcha: {}
+                },
+                name: `rate-limited-paths-query-${rule.name}`,
+                priority: priority,
+                visibilityConfig: {
+                    cloudWatchMetricsEnabled: true,
+                    metricName: `rate-limited-paths-query-${rule.name}`,
+                    sampledRequestsEnabled: true
+                }
+            }
+
+            rateLimitedPathsRules.push(rateLimitedPathQueryRule)
+            priority++;
         })
 
         rules = rules.concat(rateLimitedPathsRules)
